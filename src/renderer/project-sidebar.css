@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  position: relative;
+  flex: none;
+  z-index: 2;
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  --subtle: color-mix(in srgb, currentColor 62%, transparent);
+  --hover: color-mix(in srgb, currentColor 7%, transparent);
+  --selection: color-mix(in srgb, currentColor 11%, transparent);
+  -webkit-app-region: no-drag;
+}
+* { box-sizing: border-box; }
+:host([hidden]), [hidden] { display: none !important; }
+button, input {
+  -webkit-app-region: no-drag;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  min-width: 0;
+  text-align: left;
+  padding: 0;
+}
+button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 31px;
+  flex-shrink: 0;
+  user-select: none;
+}
+button:enabled:hover, .project:hover, .project:focus-within { background: var(--hover); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--ring, #478dff); outline-offset: -2px; }
+button:disabled { opacity: .45; cursor: default; }
+svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.header, .project, .search { display: flex; align-items: center; gap: 2px; }
+.header { padding: 0 10px 3px; }
+.heading { padding: 0 6px; font-size: .92em; color: var(--subtle); font-weight: 550; gap: 5px; margin-right: auto; }
+.heading svg { width: 13px; height: 13px; }
+.heading[aria-expanded=false] svg { transform: rotate(-90deg); }
+.tool, .submit { justify-content: center; width: 26px; height: 26px; color: var(--subtle); }
+.tool:hover, .submit:enabled { color: inherit; }
+.panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.tree, .choices { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 12px; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.tree:hover, .choices:hover { scrollbar-color: var(--selection) transparent; }
+section + section { margin-top: 6px; }
+.project { border-radius: 9px; padding: 0 5px 0 2px; min-height: 32px; }
+.folder { width: 28px; position: relative; justify-content: center; }
+.folder svg + svg { width: 10px; height: 10px; color: #30a3cf; position: absolute; right: 3px; bottom: 4px; background: var(--sidebar,Canvas); border-radius: 50%; stroke-width: 2; }
+.folder:hover svg:first-child, .folder:hover svg + svg { visibility: hidden; }
+.folder:hover::after {
+  content: ''; position: absolute; width: 6px; height: 6px; border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-2px);
+}
+.folder[aria-expanded=false]:hover::after { transform: rotate(-45deg); }
+.name { flex: 1; font-weight: 470; padding-right: 3px; }
+.name:enabled:hover { background: transparent; }
+.label, .alias { min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.alias { color: var(--subtle); max-width: 45%; margin-left: auto; font-size: .86em; }
+.dot, .running { width: 8px; height: 8px; flex: none; border-radius: 50%; margin: 0 6px; background: var(--subtle); }
+.online { background: #16b45d; }
+.running { background: #478dff; margin-left: auto; }
+.compose { display: none; }
+.project:hover .compose, .project:focus-within .compose, .current .compose { display: flex; }
+.chat { width: 100%; padding: 0 8px 0 34px; font-weight: 400; border-radius: 10px; }
+.chat[aria-current=page] { background: var(--selection); font-weight: 500; }
+.more { height: 25px; color: var(--subtle); font-size: .88em; }
+.restore { width: 100%; padding: 0 8px; }
+.picker { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.search { margin: 4px 11px 7px; padding: 2px 3px; background: var(--hover); border: 1px solid var(--selection); border-radius: 10px; }
+.search input { padding: 6px; flex: 1; user-select: text; }
+.choice { width: 100%; padding: 0 8px; }
+.choice svg { color: var(--subtle); }
+.notice { font-size: .92em; line-height: 1.45; color: var(--subtle); overflow-wrap: anywhere; overflow-y: auto; padding: 4px 15px 8px; max-height: 44%; }
+.error { color: light-dark(#b33624,#ff9f88); }

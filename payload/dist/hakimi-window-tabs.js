@@ -59,7 +59,8 @@ function normalizeWindowTabsConfig(raw) {
 
 function readStoredConfigSafe() {
   try {
-    return normalizeWindowTabsConfig(loadModulesConfig().windowTabs);
+    const config = loadModulesConfig();
+    return { ...normalizeWindowTabsConfig(config.windowTabs), language: config.modules.chinese.language };
   } catch {
     return { mode: DEFAULT_WINDOW_TABS_MODE, alwaysShowTabBar: DEFAULT_ALWAYS_SHOW_TAB_BAR };
   }
@@ -743,7 +744,7 @@ function applyWindowTabOptions(windowOptions, ctx = {}) {
   if (!windowOptions || typeof windowOptions !== 'object') return false;
 
   const isSsh = isSshWindowOptions(ctx.options, windowOptions);
-  const { mode } = readStoredConfigSafe();
+  const { mode, language } = readStoredConfigSafe();
   const groupId = resolveTabGroupId(mode, isSsh);
   if (!groupId) return false;
 
@@ -751,6 +752,14 @@ function applyWindowTabOptions(windowOptions, ctx = {}) {
   delete windowOptions.titleBarStyle;
   delete windowOptions.trafficLightPosition;
   windowOptions.tabbingIdentifier = groupId;
+  if (groupId === TAB_GROUP_ALL && windowOptions.webPreferences) {
+    const prefs = windowOptions.webPreferences;
+    if (!prefs.additionalArguments?.includes('--hakimi-projects')) {
+      const args = [...(prefs.additionalArguments || [])];
+      if (isSsh && !args.includes('--agy-backend=ssh')) args.push('--hakimi-projects-remote');
+      prefs.additionalArguments = [...args, '--hakimi-projects', '--hakimi-projects-lang=' + language];
+    }
+  }
 
   // Match macOS native titlebar & tab bar appearance to Antigravity's dark/light theme before window creation.
   applyNativeThemeSource(
@@ -948,7 +957,7 @@ function attachWindowToTabGroup(win, ctx = {}) {
   if (!isSupportedPlatform(ctx.platform)) return false;
   if (!win || typeof win !== 'object' || win.isDestroyed?.()) return false;
 
-  const isSsh = isSshWindowOptions(ctx.options);
+  const isSsh = isSshWindowOptions(ctx.options, ctx.windowOptions);
   const tabGroupId =
     typeof win.tabbingIdentifier === 'string' && win.tabbingIdentifier ? win.tabbingIdentifier : null;
   const optMeta = ctx.windowOptions && typeof ctx.windowOptions === 'object'
@@ -1031,6 +1040,14 @@ function attachWindowToTabGroup(win, ctx = {}) {
     fallbackMs: ctx.fullScreenFallbackMs,
   });
   ensureNewWindowForTabHandler(ctx.electron);
+  if (tabGroupId === TAB_GROUP_ALL && ctx.windowOptions?.webPreferences?.additionalArguments?.includes('--hakimi-projects')) {
+    try {
+      const wc = win.webContents || (win.contentView && require('./utils').getHubWebContents(win));
+      require('./hakimi-projects').attachProjectWindow(win, wc, isSsh, extractSshLabel(ctx.badge, ctx.options));
+    } catch (err) {
+      console.warn('[HakimiProjects] sidebar unavailable:', err.message);
+    }
+  }
 
   const sshLabel = isSsh ? extractSshLabel(ctx.badge, ctx.options) : '';
   wrapTabbedWindowTitle(win, sshLabel, { titleRefreshDelayMs, tabGroupId, electron: ctx.electron });

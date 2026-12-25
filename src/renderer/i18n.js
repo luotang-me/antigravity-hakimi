@@ -338,7 +338,7 @@
 
     'windowTabs.title': { 'zh-CN': '🗂️ 窗口标签页（macOS）', 'zh-TW': '🗂️ 視窗分頁（macOS）', en: '🗂️ Window Tabs (macOS)' },
     'windowTabs.aria': { 'zh-CN': '窗口标签页模式', 'zh-TW': '視窗分頁模式', en: 'Window tabbing mode' },
-    'windowTabs.desc': { 'zh-CN': '使用 macOS 系统原生窗口标签页自动合并多个 SSH 窗口，支持 Ctrl+Tab 切换、拖出拆分为独立窗口与单标签关闭断连；启用标签页的窗口将使用系统原生标题栏以承载标签条。', 'zh-TW': '使用 macOS 系統原生視窗分頁自動合併多個 SSH 視窗，支援 Ctrl+Tab 切換、拖出拆分為獨立視窗與單分頁關閉斷線；啟用分頁的視窗將使用系統原生標題列以承載分頁列。', en: 'Groups multiple SSH windows into native macOS window tabs with Ctrl+Tab switching, drag-to-detach, and per-tab disconnect. Tabbed windows use the native macOS title bar to host the tab strip.' },
+    'windowTabs.desc': { 'zh-CN': '选「本地 + SSH」可在同一窗口的「项目」侧栏切换本机和多台 SSH 主机。点「＋」连接主机，点列表图标查看全部会话。关闭 SSH 标签页会断开对应连接。', 'zh-TW': '選「本機 + SSH」可在同一視窗的「專案」側欄切換本機與多台 SSH 主機。點「＋」連接主機，點清單圖示查看所有對話。關閉 SSH 分頁會中斷對應連線。', en: 'Local + SSH groups your Mac and SSH hosts in one window. In Projects, use + to connect a host or the list icon to see all conversations. Closing an SSH tab disconnects that host.' },
     'windowTabs.mode.sshOnly': { 'zh-CN': '仅合并 SSH', 'zh-TW': '僅合併 SSH', en: 'SSH only' },
     'windowTabs.mode.all': { 'zh-CN': '本地 + SSH', 'zh-TW': '本機 + SSH', en: 'Local + SSH' },
     'windowTabs.mode.off': { 'zh-CN': '关闭', 'zh-TW': '關閉', en: 'Off' },

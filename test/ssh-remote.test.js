@@ -2649,3 +2649,69 @@ test('markRemoteHostTokenDirty bypasses 180s TTL with 15s debounce and live SSH 
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('SSH plaintext loopback keeps native WebSocket negotiation and the original UI URL on reconnect', () => {
+  const hostId = 'ssh:plaintext-transport-test';
+  const urls = [
+    'http://127.0.0.1:35125/',
+    'http://localhost:35125/c/a?project=a%20b#part',
+    'http://127.0.0.1:35125/?useWebSocket=true',
+    'http://127.0.0.1:35125/?useWebSocket=false',
+  ];
+  try {
+    for (const url of urls) {
+      assert.equal(sshMod.ensureSshHttpTransportUrl(url), url);
+      const session = { url, discovery: { lsVersion: '2.41.1' } };
+      const record = sshMod.recordRemoteSession({ hostId, label: 'test' }, session);
+      assert.equal(record.origin, new URL(url).origin);
+      assert.equal(session.url, url);
+    }
+  } finally {
+    sshMod.forgetRemoteSession(hostId);
+  }
+});
+
+test('SSH HTTPS loopback retains the HTTP transport preference without changing explicit choices', () => {
+  assert.equal(
+    sshMod.ensureSshHttpTransportUrl('https://127.0.0.1:34729/'),
+    'https://127.0.0.1:34729/?useWebSocket=false'
+  );
+  assert.equal(
+    sshMod.ensureSshHttpTransportUrl('https://localhost:34729/?foo=bar'),
+    'https://localhost:34729/?foo=bar&useWebSocket=false'
+  );
+  assert.equal(
+    sshMod.ensureSshHttpTransportUrl('https://127.0.0.1:34729/?useWebSocket=true'),
+    'https://127.0.0.1:34729/?useWebSocket=true'
+  );
+  assert.equal(sshMod.ensureSshHttpTransportUrl('https://example.com/'), 'https://example.com/');
+
+  const hostId = 'ssh:url-http-test';
+  try {
+    const entry = { hostId, label: 'linodevps-luotang.me' };
+    const sshSession = {
+      url: 'https://127.0.0.1:34729/',
+      socksPort: 61281,
+      discovery: { pid: 12345, lsVersion: '2.38.0', csrfToken: 'tok-url-test' },
+    };
+    const rec = sshMod.recordRemoteSession(entry, sshSession);
+    assert.equal(rec.origin, 'https://127.0.0.1:34729');
+    assert.equal(sshSession.url, 'https://127.0.0.1:34729/?useWebSocket=false');
+    assert.equal(
+      `${sshSession.url}#t=${encodeURIComponent('boot-token')}`,
+      'https://127.0.0.1:34729/?useWebSocket=false#t=boot-token'
+    );
+
+    const frozenSession = Object.freeze({
+      url: 'https://127.0.0.1:34730/',
+      socksPort: 61282,
+      discovery: { pid: 12346, lsVersion: '2.38.0', csrfToken: 'tok-frozen' },
+    });
+    const recFrozen = sshMod.recordRemoteSession({ hostId: 'ssh:frozen-test', label: 'frozen' }, frozenSession);
+    assert.equal(recFrozen.origin, 'https://127.0.0.1:34730');
+    assert.equal(frozenSession.url, 'https://127.0.0.1:34730/');
+  } finally {
+    sshMod.forgetRemoteSession(hostId);
+    sshMod.forgetRemoteSession('ssh:frozen-test');
+  }
+});

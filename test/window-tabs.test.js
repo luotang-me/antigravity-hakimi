@@ -1380,6 +1380,15 @@ test('packHakimiAsar injects window-tabs hooks into dist/utils.js, packs payload
     const repackedAsar = path.join(tmp, 'repacked.asar');
     packHakimiAsar({ srcAsar: destAsar, destAsar: repackedAsar, skipConfig: true });
     assert.equal(inspectDiskModules(repackedAsar).windowTabsReady, true);
+    for (const archive of [destAsar, repackedAsar]) {
+      const extract = name => asarEngine.builtinAsar.extractFile(archive, 'dist/' + name + '.js').toString('utf8');
+      const sidebar = extract('hakimi-project-sidebar');
+      assert.ok(extract('hakimi-projects').includes('attachProjectWindow'));
+      assert.ok(sidebar.includes('installProjectSidebar'));
+      assert.ok(!sidebar.includes('__HAKIMI_PROJECT_CSS__'));
+      assert.ok(!sidebar.includes('exposeInMainWorld'));
+      assert.equal(extract('preload').split(sidebar).length, 2, 'exactly one isolated sidebar in preload');
+    }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

@@ -86,6 +86,13 @@ function buildRenderer() {
   new vm.Script(main, { filename: 'payload/dist/meter-renderer.js' });
 
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
+  // The cross-host sidebar runs exclusively in Electron's isolated preload.
+  const sidebar = replaceOnce(
+    readUtf8(path.join(SRC_DIR, 'project-sidebar.js')),
+    "'__HAKIMI_PROJECT_CSS__'", JSON.stringify(readUtf8(path.join(SRC_DIR, 'project-sidebar.css'))), 'project-css'
+  );
+  new vm.Script(sidebar, { filename: 'payload/dist/hakimi-project-sidebar.js' });
+  fs.writeFileSync(path.join(path.dirname(OUT_FILE), 'hakimi-project-sidebar.js'), sidebar, 'utf8');
   fs.writeFileSync(OUT_FILE, main, 'utf8');
   return { outFile: OUT_FILE, bytes: Buffer.byteLength(main, 'utf8'), version: meterVersion };
 }

@@ -1486,23 +1486,44 @@ function readRemoteSwitchResult(hostId, options = {}) {
   return rec;
 }
 
-function normalizeHttpsLoopbackOrigin(rawUrl) {
+function parseLoopbackHttpUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return null;
   try {
     const u = new URL(rawUrl);
     if ((u.protocol !== 'https:' && u.protocol !== 'http:') || (u.hostname !== '127.0.0.1' && u.hostname !== 'localhost')) {
       return null;
     }
-    return u.origin;
+    return u;
   } catch {
     return null;
   }
+}
+
+function normalizeHttpsLoopbackOrigin(rawUrl) {
+  return parseLoopbackHttpUrl(rawUrl)?.origin || null;
+}
+
+/**
+ * Keep the HTTP/2 preference for HTTPS hubs on high-latency SSH links.
+ * On plaintext loopback (e.g. 2.41.1), long-lived HTTP/1.1 streams can exhaust
+ * the per-origin connection pool. Let the hub negotiate WebSocket and fallback.
+ */
+function ensureSshHttpTransportUrl(rawUrl) {
+  const u = parseLoopbackHttpUrl(rawUrl);
+  if (!u || u.protocol !== 'https:' || u.searchParams.has('useWebSocket')) return rawUrl;
+  u.searchParams.set('useWebSocket', 'false');
+  return u.toString();
 }
 
 function recordRemoteSession(entry, sshSession, manager = null) {
   try {
     const hostId = entry?.hostId;
     if (!hostId || !sshSession) return null;
+    if (typeof sshSession.url === 'string' && sshSession.url) {
+      try {
+        sshSession.url = ensureSshHttpTransportUrl(sshSession.url);
+      } catch {}
+    }
     const key = String(hostId);
     const origin = normalizeHttpsLoopbackOrigin(sshSession.url);
     const csrfToken = String(sshSession?.discovery?.csrfToken || '').trim();
@@ -2772,6 +2793,7 @@ module.exports = {
   readRemoteSwitchResult,
   parseRemoteAccountSwitchError,
   prepareRemoteHostAccountSwitch,
+  ensureSshHttpTransportUrl,
   recordRemoteSession,
   forgetRemoteSession,
   getRemoteSession,

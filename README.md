@@ -42,6 +42,7 @@
    - **Markdown `remark-gfm` 单波浪线修复**：在 `dist/preload.js` 注入本地回环主框架作用域的预加载钩子，将 `remark-gfm` 默认配置设为 `singleTilde: false`，防止数值范围或路径中的单 `~` 被误渲染为删除线，同时保留标准 `~~删除线~~`。
 
 7. **Remote SSH 远端无缝适配（Linux `x86-64` / `arm64` & macOS `Darwin`）**
+   - **Mac 多机项目侧栏**：在哈基米「配置 → 窗口标签页（macOS）」选择「本地 + SSH」，退出并重新打开应用。在「项目」旁点「＋」，从最近使用或 SSH 配置里选择主机，也可以输入 `user@host`。再次点「＋」即可连接下一台。点文件夹折叠，点机器名切换，点会话标题直接打开。每个窗口预览原生列表中已加载的最多四条会话，点标题旁的列表按钮可回到完整原生列表，再点「项目」返回。标签页保留各自的连接，关闭远端最后一个标签页才会断开该主机。
    - [`meter-ssh.js`](payload/dist/meter-ssh.js) 注入 `dist/remote/bootstrapScript.js` 与 `dist/remote/remoteManager.js`：
      - 连接 **Linux 主机** 时，自动对远端 `~/.antigravity-hub-server/bin/<ver>-<arch>/language_server`（64 位 ELF `x86-64` / `arm64`，兼容 PIE `.rela.dyn`）执行自适应地区解锁并接管重启未修补服务（日志写远端 `hakimi-patch.log`，异常自动 fail-open，不污染引导 stdout）。
      - 连接 **macOS（另一台 MacBook）** 时，自动放行 `Darwin (arm64 / x86-64)` 目标主机并适配 BSD 工具链：**优先无缝附着远端 Mac 上正在运行的桌面版 `哈基米.app`**（扫描 `~/.gemini/antigravity/daemon/hub_*.json`，经 BSD `ps` 与 `--noproxy '*'` `/healthz` 双重校验，自动补齐 `lspPort: 0` 与 `ui-bootstrap` 特性，并禁止远端误杀/强切桌面进程），未启动桌面版时自动兜底复用 `/Applications/哈基米.app/Contents/Resources/bin/language_server` 后台拉起。
